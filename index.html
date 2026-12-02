@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Солнечная система</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500&family=Manrope:wght@400;500;700&display=swap';document.head.appendChild(l)}</script>
+<style>
+:root{color-scheme:dark;--bg:#02030a;--ink:#eef0f7;--dim:#98a0b8;--line:rgba(190,205,255,.16);--glass:rgba(8,11,26,.62);--accent:#ffb454;
+--display:'Unbounded','Arial Black',sans-serif;--body:'Manrope','Segoe UI',system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+canvas.hover{cursor:pointer}
+.ui{position:fixed;z-index:5}
+header{top:0;left:0;padding:calc(env(safe-area-inset-top,0px) + 22px) 28px 0;pointer-events:none;transition:opacity .8s var(--ease),transform .8s var(--ease)}
+header h1{margin:0;font:300 clamp(22px,3.4vw,40px)/1.05 var(--display);letter-spacing:-.02em}
+header p{margin:10px 0 0;color:var(--dim);font-size:14px;max-width:34ch;line-height:1.5}
+body.focus header{opacity:0;transform:translateY(-14px)}
+.label{position:fixed;z-index:3;left:0;top:0;font-size:12px;font-weight:500;color:var(--ink);pointer-events:none;white-space:nowrap;
+text-shadow:0 1px 8px #000;transition:opacity .6s var(--ease);will-change:transform}
+body.focus .label{opacity:0}
+nav{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);display:flex;gap:2px;padding:6px;max-width:calc(100vw - 24px);
+overflow-x:auto;background:var(--glass);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;font:500 13px var(--body);color:var(--dim);white-space:nowrap;transition:background .3s,color .3s}
+nav button i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+nav button:hover,nav button.on{background:rgba(255,255,255,.09);color:var(--ink)}
+nav button:focus-visible,.ctl button:focus-visible,#back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctl{right:20px;top:calc(env(safe-area-inset-top,0px) + 20px);display:flex;gap:4px;padding:4px;background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ctl button{all:unset;cursor:pointer;padding:7px 11px;border-radius:8px;font:500 12px var(--body);color:var(--dim)}
+.ctl button.on{background:rgba(255,255,255,.12);color:var(--ink)}
+#panel{top:0;right:0;bottom:0;width:min(340px,100vw);padding:calc(env(safe-area-inset-top,0px) + 76px) 22px calc(env(safe-area-inset-bottom,0px) + 84px);overflow-y:auto;
+background:linear-gradient(270deg,rgba(2,3,10,.9),rgba(2,3,10,.55) 70%,transparent);transform:translateX(104%);transition:transform .9s var(--ease);pointer-events:none}
+body.focus #panel{transform:none;pointer-events:auto}
+#panel .kind{color:var(--c,var(--accent));font-size:13px;font-weight:700}
+#panel h2{margin:6px 0 12px;font:500 clamp(30px,3.4vw,40px)/1 var(--display);letter-spacing:-.03em}
+#panel .desc{color:#c9cfe2;line-height:1.65;font-size:14px;max-width:46ch;margin:0 0 20px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:0 0 22px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+dl div{background:rgba(6,8,20,.82);padding:13px 15px}
+dt{font-size:12px;color:var(--dim);margin-bottom:4px}
+dd{margin:0;font:500 13.5px/1.35 var(--body);font-variant-numeric:tabular-nums}
+.story{margin:0 0 22px;display:grid;gap:16px}
+.story div{padding-left:14px;border-left:1px solid var(--line)}
+.story h3{margin:0 0 4px;font:700 12px var(--body);color:var(--c,var(--accent))}
+.story p{margin:0;font-size:13.5px;line-height:1.55;color:#c9cfe2}
+.moons{margin:0 0 22px}.moons h3{margin:0 0 8px;font:700 12px var(--body);color:var(--c,var(--accent))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 11px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:#d9deef;background:rgba(255,255,255,.04)}
+.moons p{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--dim)}
+.mlabel{font-size:11px;color:#cdd6f4}
+.chips .go{all:unset;cursor:pointer;padding:5px 11px;border:1px solid var(--c);border-radius:999px;font-size:12.5px;color:var(--ink);background:rgba(255,255,255,.1);transition:background .3s}
+.chips .go:hover{background:rgba(255,255,255,.2)}.chips .go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fact{border-left:2px solid var(--c,var(--accent));padding:2px 0 2px 14px;color:#c9cfe2;font-size:14px;line-height:1.6}
+#back{all:unset;cursor:pointer;position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 20px);left:24px;padding:10px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:500 13px var(--body);opacity:0;transform:translateX(-12px);pointer-events:none;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+body.focus #back{opacity:1;transform:none;pointer-events:auto}
+body.focus #veil{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;font:300 14px var(--display);color:var(--dim);transition:opacity .7s var(--ease),visibility .7s}
+#veil.off{opacity:0;visibility:hidden}
+#veil{animation:veilout .6s 1s forwards}@keyframes veilout{to{opacity:0;visibility:hidden}}
+@media(max-width:720px){
+#panel{top:auto;width:100%;height:52vh;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 82px);transform:translateY(104%);background:linear-gradient(0deg,rgba(2,3,10,.96),rgba(2,3,10,.82))}
+body.focus #panel{transform:none}header{padding-inline:18px}header p{display:none}header h1{font-size:20px}.ctl{right:12px}.ctl button{padding:9px 10px}#back{left:12px}nav button{padding:11px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="veil">Запуск телескопа…</div>
+<header class="ui"><h1>Солнечная<br>система</h1></header>
+<button id="back" type="button">← Вся система</button>
+<aside id="panel" class="ui" aria-live="polite"></aside>
+<div class="ui ctl"><button type="button" data-s="0">Пауза</button><button type="button" class="on" data-s="1">×1</button><button type="button" data-s="5">×5</button></div>
+<nav class="ui" id="nav" aria-label="Планеты"></nav>
+<div id="labels"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+if(!window.THREE){const v=document.getElementById('veil');v.textContent='Не удалось загрузить three.js — проверьте соединение';v.style.animation='none';return}
+const D=[
+{id:'sun',n:'Солнце',kind:'Звезда · жёлтый карлик',r:7,d:0,P:0,rot:609,tilt:7.25,c:'#ffb454',
+ desc:'Центральная звезда системы. На неё приходится 99,86% всей массы Солнечной системы. Энергию даёт термоядерный синтез: в ядре водород превращается в гелий.',
+ f:[['Диаметр','1 392 700 км'],['Вращение','≈25 сут (на экваторе)'],['Температура','5 500 °C на поверхности'],['Ядро','≈15 млн °C'],['Возраст','≈4,6 млрд лет'],['Планеты','8']],
+ fact:'Свет Солнца идёт до Земли около 8 минут 20 секунд.',
+ hist:[['Открытие','Известно с начала человечества: во многих культурах Солнце почитали как божество.'],['Первые наблюдения в телескоп','Пятна на диске в 1610–1611 годах независимо друг от друга рассмотрели Галилей, Фабрициус и Шейнер.'],['Происхождение названия','Слово восходит к праиндоевропейскому корню, от которого произошли и латинское sol, и английское sun.'],['Исследование','В 2021 году зонд «Паркер» первым вошёл в солнечную корону.']]},
+{id:'mercury',n:'Меркурий',kind:'Планета земной группы',r:.8,d:13,P:.241,rot:1407.6,tilt:.03,c:'#a8a29a',tex:'rock',tc:['#8a857e','#bdb7ac'],
+ desc:'Самая маленькая и ближайшая к Солнцу планета. Почти лишён атмосферы, поэтому перепады температур между днём и ночью огромны.',
+ f:[['Диаметр','4 879 км'],['Сутки','58,6 земных суток'],['Год','88 земных суток'],['От Солнца','57,9 млн км (0,39 а.е.)'],['Спутники','нет'],['Температура','от −180 до +430 °C'],['Наклон оси','0,03°'],['Гравитация','3,7 м/с²']],
+ fact:'Солнечные сутки на Меркурии (от рассвета до рассвета) длятся 176 земных суток — дольше его года.',
+ hist:[['Открытие','Известен с глубокой древности: шумеры и вавилоняне наблюдали его более 3 000 лет назад.'],['Первые наблюдения в телескоп','Фазы Меркурия в телескоп впервые разглядел Джованни Дзупи около 1639 года.'],['Происхождение названия','Назван в честь римского бога-вестника Меркурия: планета быстрее всех бежит по небу, как посланник богов. У греков он — Гермес.'],['Исследование','«Маринер-10» пролетел мимо в 1974 году, а «Мессенджер» в 2011-м стал первым аппаратом на орбите планеты.']]},
+{id:'venus',n:'Венера',kind:'Планета земной группы',r:1.5,d:18,P:.615,rot:5832.5,tilt:177.4,c:'#e8c27a',tex:'cloud',tc:['#d9b36a','#f2dcaa'],atm:'#ffcf80',
+ desc:'Самая горячая планета: плотная атмосфера из углекислого газа создаёт мощнейший парниковый эффект. Вращается в обратную сторону — Солнце там встаёт на западе.',
+ f:[['Диаметр','12 104 км'],['Сутки','243 земных суток (обратное)'],['Год','224,7 земных суток'],['От Солнца','108,2 млн км (0,72 а.е.)'],['Спутники','нет'],['Температура','≈464 °C'],['Наклон оси','177,4°'],['Гравитация','8,87 м/с²']],
+ fact:'Давление у поверхности Венеры примерно в 92 раза выше земного — как на километровой глубине океана.',
+ hist:[['Открытие','Известна с древности: после Солнца и Луны это самое яркое светило неба, её называли утренней и вечерней звездой.'],['Первые наблюдения в телескоп','В 1610 году Галилей увидел смену фаз Венеры — это стало веским доводом в пользу гелиоцентрической системы.'],['Происхождение названия','Названа в честь римской богини любви и красоты. У греков она — Афродита.'],['Исследование','«Венера-7» в 1970 году первой совершила мягкую посадку на другой планете, а «Венера-9» в 1975-м передала первые снимки поверхности.']]},
+{id:'earth',n:'Земля',kind:'Планета земной группы',r:1.6,d:24,P:1,rot:23.934,tilt:23.44,c:'#4b9cff',tex:'earth',atm:'#5aa8ff',mnote:'Единственный естественный спутник.',moons:[{n:'Луна',r:.43,a:2.6,P:27.3,c:'#ffffff',kind:'Естественный спутник Земли',
+ desc:'Единственный естественный спутник Земли и пятый по размеру спутник в Солнечной системе. Атмосферы практически нет, поэтому поверхность сохранила следы ударов за миллиарды лет: тёмные «моря» — застывшие лавовые равнины, светлые материки — древнейшие возвышенности.',
+ f:[['Диаметр','3 475 км (0,27 земного)'],['Масса','0,0123 земной (≈1/81)'],['От Земли','384 400 км в среднем'],['Обращение','27,32 суток'],['Смена фаз','29,53 суток'],['Вращение','27,32 суток (синхронное)'],['Температура','от −173 до +127 °C'],['Гравитация','1,62 м/с² (≈1/6 земной)']],
+ hist:[['Первые наблюдения в телескоп','В 1609–1610 годах Галилей первым описал горы и кратеры Луны по наблюдениям в телескоп.'],['Обратная сторона','Впервые её сфотографировала советская станция «Луна-3» в 1959 году.'],['Высадка','«Луна-2» в 1959 году первой достигла поверхности, «Луна-9» в 1966 году совершила мягкую посадку, а 20 июля 1969 года на Луну ступили астронавты «Аполлона-11». До 1972 года на ней побывали 12 человек.'],['Происхождение','Господствует гипотеза гигантского столкновения: около 4,5 млрд лет назад молодая Земля столкнулась с телом размером примерно с Марс, которое называют Тейей.'],['Происхождение названия','Слово «луна» родственно латинскому luna и восходит к индоевропейскому корню со значением «светить».']],
+ fact:'Луна всегда повёрнута к Земле одной стороной, но из-за небольших покачиваний — либраций — с Земли можно увидеть около 59% её поверхности.'}],
+ desc:'Единственное известное тело, где есть жизнь. Около 71% поверхности покрыто водой, а магнитное поле защищает нас от солнечного ветра.',
+ f:[['Диаметр','12 742 км'],['Сутки','23 ч 56 мин'],['Год','365,25 суток'],['От Солнца','149,6 млн км (1 а.е.)'],['Спутники','1 — Луна'],['Температура','средняя +15 °C'],['Наклон оси','23,44°'],['Гравитация','9,81 м/с²']],
+ fact:'Земля слегка сплюснута у полюсов: экваториальный диаметр больше полярного примерно на 43 км.',
+ hist:[['Открытие формы','О шарообразности Земли знали ещё в Древней Греции, а Эратосфен около 240 года до н. э. довольно точно измерил её окружность.'],['Взгляд из космоса','Знаменитый снимок «Голубой шарик», где Земля видна целиком, сделал экипаж «Аполлона-17» в 1972 году.'],['Происхождение названия','Русское «земля» восходит к праславянскому слову со значением «низ, почва». В отличие от остальных планет, её имя не взято из греко-римской мифологии.']]},
+{id:'mars',n:'Марс',kind:'Планета земной группы',r:1.1,d:30,P:1.881,rot:24.623,tilt:25.19,c:'#d2623a',tex:'rock',tc:['#b24d2c','#d98a5a'],cap:1,atm:'#7a4a30',mnote:'Два небольших спутника неправильной формы — вероятно, захваченные астероиды.',moons:[{n:'Фобос',r:.13,a:2.3,P:.32,c:'#d8c0a8'},{n:'Деймос',r:.1,a:3.3,P:1.26,c:'#e0cdb6'}],
+ desc:'Холодная пустынная планета с тонкой атмосферой. Красный цвет ей придаёт оксид железа. Здесь находится гора Олимп — самый высокий вулкан Солнечной системы.',
+ f:[['Диаметр','6 779 км'],['Сутки','24 ч 37 мин'],['Год','687 земных суток'],['От Солнца','227,9 млн км (1,52 а.е.)'],['Спутники','2 — Фобос и Деймос'],['Температура','в среднем −65 °C'],['Наклон оси','25,19°'],['Гравитация','3,71 м/с²']],
+ fact:'Высота горы Олимп — около 22 км, это почти в 2,5 раза выше Эвереста.',
+ hist:[['Открытие','Известен с древности: египтяне называли его «Красным».'],['Первые наблюдения в телескоп','Галилей взглянул на Марс в 1610 году, а его спутники Фобос и Деймос открыл Асаф Холл в 1877 году.'],['Происхождение названия','Назван в честь римского бога войны: красный цвет напоминал древним кровь. У греков он — Арес.'],['Исследование','«Маринер-4» в 1965 году сделал первые снимки с близкого расстояния, а вертолёт «Индженьюити» в 2021-м совершил первый управляемый полёт на другой планете.']]},
+{id:'jupiter',n:'Юпитер',kind:'Газовый гигант',r:4.2,d:45,P:11.86,rot:9.925,tilt:3.13,c:'#d8b48a',tex:'gas',tc:['#c9a27a','#f0e0c8','#a8683f'],spot:1,atm:'#a88860',mnote:'Четыре крупнейших — галилеевы спутники. Всего известно более 110.',moons:[{n:'Ио',r:.34,a:1.65,P:1.77,c:'#ffe9a0'},{n:'Европа',r:.3,a:2.1,P:3.55,c:'#f4eee2'},{n:'Ганимед',r:.45,a:2.65,P:7.15,c:'#d4c9b8'},{n:'Каллисто',r:.42,a:3.3,P:16.7,c:'#b5a899'}],
+ desc:'Крупнейшая планета: в неё поместились бы все остальные планеты вместе взятые. Состоит в основном из водорода и гелия. Большое красное пятно — шторм, бушующий сотни лет.',
+ f:[['Диаметр','139 820 км'],['Сутки','9 ч 56 мин'],['Год','11,86 земных лет'],['От Солнца','778,5 млн км (5,2 а.е.)'],['Спутники','более 110'],['Температура','≈−110 °C (облака)'],['Наклон оси','3,13°'],['Гравитация','24,79 м/с²']],
+ fact:'Юпитер вращается быстрее всех: сутки меньше 10 часов, из-за чего планета заметно сплюснута.',
+ hist:[['Открытие','Известен с глубокой древности: он виден невооружённым глазом и обычно уступает по яркости только Венере.'],['Первые наблюдения в телескоп','В январе 1610 года Галилей открыл четыре крупнейших спутника: Ио, Европу, Ганимед и Каллисто.'],['Происхождение названия','Назван в честь верховного римского бога-громовержца Юпитера. У греков он — Зевс.'],['Исследование','Первым к Юпитеру в 1973 году подлетел «Пионер-10», а станция «Юнона» вышла на его орбиту в 2016 году.']]},
+{id:'saturn',n:'Сатурн',kind:'Газовый гигант',r:3.6,d:62,P:29.45,rot:10.56,tilt:26.73,c:'#e6cf99',tex:'gas',tc:['#dcc48e','#f3e6c0','#c4a46c'],rings:1,atm:'#b8a068',mnote:'Всего известно более 290.',moons:[{n:'Мимас',r:.14,a:2.75,P:.94,c:'#d8d8d8'},{n:'Энцелад',r:.16,a:3,P:1.37,c:'#ffffff'},{n:'Тефия',r:.2,a:3.25,P:1.89,c:'#ececec'},{n:'Диона',r:.2,a:3.5,P:2.74,c:'#e0e0e0'},{n:'Рея',r:.24,a:3.8,P:4.52,c:'#dcdcdc'},{n:'Титан',r:.5,a:4.25,P:15.9,c:'#eab050'},{n:'Япет',r:.24,a:4.7,P:79.3,c:'#c8c0b0'}],
+ desc:'Знаменит системой колец из льда и камня. Их ширина — сотни тысяч километров, а толщина обычно не больше десятков метров. Плотность планеты меньше плотности воды.',
+ f:[['Диаметр','116 460 км'],['Сутки','10 ч 33 мин'],['Год','29,45 земных лет'],['От Солнца','1 433,5 млн км (9,58 а.е.)'],['Спутники','более 290'],['Температура','≈−140 °C (облака)'],['Наклон оси','26,73°'],['Гравитация','10,44 м/с²']],
+ fact:'Самый крупный спутник Сатурна — Титан — единственный в системе спутник с плотной атмосферой.',
+ hist:[['Открытие','Известен с древности: это самая далёкая планета, различимая невооружённым глазом.'],['Первые наблюдения в телескоп','В 1610 году Галилей заметил по бокам планеты «ушки», а в 1655-м Христиан Гюйгенс понял, что это кольцо, и открыл Титан.'],['Происхождение названия','Назван в честь римского бога земледелия Сатурна, отца Юпитера. От его имени происходит и английское Saturday — «день Сатурна».'],['Исследование','Станция «Кассини» работала у Сатурна с 2004 по 2017 год, а зонд «Гюйгенс» в 2005-м сел на Титан.']]},
+{id:'uranus',n:'Уран',kind:'Ледяной гигант',r:2.4,d:78,P:84.02,rot:17.24,tilt:97.77,c:'#8fe0e6',tex:'ice',tc:['#7fd6dd','#a9eef0'],atm:'#8ff',rings:2,mnote:'Всего известно 29; их названия взяты из произведений Шекспира и Поупа.',moons:[{n:'Миранда',r:.14,a:2.4,P:1.41,c:'#d0d0d0'},{n:'Ариэль',r:.22,a:2.8,P:2.52,c:'#d8d8d8'},{n:'Умбриэль',r:.22,a:3.2,P:4.14,c:'#a0a0a0'},{n:'Титания',r:.28,a:3.65,P:8.71,c:'#c8c4c0'},{n:'Оберон',r:.27,a:4.1,P:13.46,c:'#b8b0a8'}],
+ desc:'Ледяной гигант, который «лежит на боку»: ось наклонена почти на 98°. Голубовато-зелёный цвет даёт метан в атмосфере. Вращение обратное.',
+ f:[['Диаметр','50 724 км'],['Сутки','17 ч 14 мин (обратное)'],['Год','84 земных года'],['От Солнца','2 872 млн км (19,2 а.е.)'],['Спутники','29'],['Температура','≈−195 °C'],['Наклон оси','97,77°'],['Гравитация','8,69 м/с²']],
+ fact:'Уран стал первой планетой, открытой с помощью телескопа: Уильям Гершель обнаружил её в 1781 году.',
+ hist:[['Открытие','13 марта 1781 года Уильям Гершель принял новый объект за комету, и лишь позже стало ясно, что это планета.'],['Замеченный раньше','Планету видели и до Гершеля, но принимали за звезду: например, Джон Флемстид в 1690 году.'],['Происхождение названия','Гершель хотел назвать её «Звездой Георга» в честь короля, но прижилось имя греческого бога неба Урана, предложенное Иоганном Боде.'],['Исследование','Единственный пролёт — «Вояджер-2» в январе 1986 года.']]},
+{id:'neptune',n:'Нептун',kind:'Ледяной гигант',r:2.3,d:92,P:164.8,rot:16.11,tilt:28.32,c:'#3f63ff',tex:'ice',tc:['#2b49d6','#5f86ff'],atm:'#4d6fff',mnote:'Всего известно 16 спутников. Тритон обращается в обратную сторону.',moons:[{n:'Тритон',r:.32,a:2.8,P:-5.88,c:'#f3dcdc'},{n:'Протей',r:.14,a:3.8,P:1.12,c:'#a0a0a8'}],
+ desc:'Самая далёкая планета. Здесь дуют сильнейшие ветры в системе — до 2 000 км/ч. Нептун был найден «на кончике пера»: сначала его положение вычислили математически.',
+ f:[['Диаметр','49 244 км'],['Сутки','16 ч 6 мин'],['Год','164,8 земных лет'],['От Солнца','4 495 млн км (30,07 а.е.)'],['Спутники','16'],['Температура','≈−200 °C'],['Наклон оси','28,32°'],['Гравитация','11,15 м/с²']],
+ fact:'С момента открытия в 1846 году Нептун совершил лишь один полный оборот вокруг Солнца — в 2011 году.',
+ hist:[['Открытие','23 сентября 1846 года в Берлине Иоганн Галле нашёл планету в месте, которое рассчитал Урбен Леверье.'],['Замеченный раньше','Галилей зарисовал Нептун в 1612–1613 годах, но принял его за звезду.'],['Происхождение названия','Назван в честь римского бога морей Нептуна, которого греки звали Посейдоном: синий цвет планеты напомнил море.'],['Исследование','Единственный пролёт — «Вояджер-2» в августе 1989 года.']]}
+];
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const sm=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const hs=(x,y,z,s)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2246822519)^Math.imul(s,1274126177);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967295};
+const vn=(x,y,z,s=0)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),u=sm(x-X),v=sm(y-Y),w=sm(z-Z),a=(i,j,k)=>hs(X+i,Y+j,Z+k,s);
+  return lerp(lerp(lerp(a(0,0,0),a(1,0,0),u),lerp(a(0,1,0),a(1,1,0),u),v),lerp(lerp(a(0,0,1),a(1,0,1),u),lerp(a(0,1,1),a(1,1,1),u),v),w)};
+const fbm=(x,y,z,o,s=0)=>{let a=.5,f=1,r=0;for(let i=0;i<o;i++){r+=a*vn(x*f,y*f,z*f,s+i*7);f*=2.02;a*=.5}return r/.97};
+const mc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const spot=(lo,la,L,B,rx,ry)=>{let d=Math.abs(lo-L);if(d>Math.PI)d=6.2832-d;return cl(1-(d*d/(rx*rx)+(la-B)*(la-B)/(ry*ry)))};
+const SH={
+ rock:(x,y,z,la,lo,S,s)=>{const h=fbm(x*2,y*2,z*2,4,s),m=fbm(x*1.2+9,y*1.2,z*1.2,3,s+3);return[...mc(S.a,S.b,cl(h*1.5-.15+(m-.5)*.5)),h]},
+ mars:(x,y,z,la,lo,S,s)=>{const h=fbm(x*2,y*2,z*2,4,s),d=cl((fbm(x*1.5+4,y*1.5,z*1.5,4,s+2)-.5)*5+.5);
+  let c=mc(mc([176,90,50],[220,154,100],h),[92,56,44],d*.55);c=mc(c,[244,246,250],cl((Math.abs(la)-1.38)*14+(h-.5)*3));return[...c,h]},
+ moon:(x,y,z,la,lo,S,s)=>{const n=fbm(x*2.5,y*2.5,z*2.5,3,s),near=cl((x+.2)/.8),mare=cl((fbm(x*1.6,y*1.6,z*1.6,3,s+1)*near*1.9-.55)*5);
+  return[...mc(mc([176,152,122],[226,208,176],n),[112,92,82],mare*.8),.5+n*.2]},
+ earth:(x,y,z,la,lo,S,s)=>{const e=fbm(x*1.7,y*1.7,z*1.7,7,s),a=Math.abs(la)/1.5708,sea=.5;let c;
+  if(e<sea){c=mc([40,116,178],[7,26,80],cl((sea-e)*3.2));c=mc(c,[236,244,250],cl((a-.88)*14))}
+  else{const dry=cl((fbm(x*3+5,y*3,z*3,4,s+2)-.45)*5)*cl(1.5-a*2.7),veg=mc([60,106,54],[198,172,112],dry);c=mc(veg,[122,112,100],cl((e-.62)*6));c=mc(c,[242,246,250],cl((a-.8)*12+(e-.5)*2))}
+  return[...c,e<sea?.32:e]},
+ clouds:(x,y,z,la,lo,S,s)=>[255,255,255,.5,cl((fbm(x*3,y*3.4,z*3,6,s)-.48)*3.8)*235],
+ venus:(x,y,z,la,lo,S,s)=>{const w=fbm(x*2,y*4,z*2,3,s),q=fbm(x*3+w*2.5,y*6+w,z*3,5,s+1);return[...mc(S.a,S.b,cl(q*1.6-.2)),.5]},
+ gas:(x,y,z,la,lo,S,s)=>{const k=S.soft||1,w=fbm(x*2,y*18,z*2,4,s),b=Math.sin(la*S.bands+w*5),n=fbm(x*3,y*26,z*3,5,s+4),t=cl(.5+.4*k*b+(n-.5)*.9*k),P=S.pal;
+  let c=mc(mc(P[0],P[1],t),P[2],cl((n*1.6-.4)*k));
+  if(S.spot){const f=spot(lo,la,3.6,-.38,.3,.15),sw=fbm(x*9,y*9,z*9,3,s+8);c=mc(c,mc([160,60,36],[214,128,86],sw),Math.pow(f,.5)*.9);c=mc(c,[236,214,186],cl(1.15-f)*cl(f*8)*.3)}return[...c,.5]},
+ ice:(x,y,z,la,lo,S,s)=>{const t=cl(.5+.25*Math.sin(la*6+fbm(x*2,y*8,z*2,3,s)*3)+(fbm(x*3,y*10,z*3,4,s+2)-.5)*.4);let c=mc(S.pal[0],S.pal[1],t);
+  if(S.spot){const f=spot(lo,la,2,-.35,.35,.2);c=mc(c,[16,30,112],f*.85)}return[...c,.5]},
+ sun:(x,y,z,la,lo,S,s)=>{const g=fbm(x*7,y*7,z*7,4,s);
+  return[...mc([232,108,14],[255,226,140],cl(g*1.15+.22)),.5]},
+ io:(x,y,z,la,lo,S,s)=>{const n=fbm(x*4,y*4,z*4,5,s);let c=mc([230,204,92],[250,238,156],n);c=mc(c,[214,112,40],cl((fbm(x*7+3,y*7,z*7,3,s)-.55)*6));c=mc(c,[44,32,30],cl((fbm(x*10+7,y*10,z*10,3,s+2)-.72)*14));return[...c,n]},
+ europa:(x,y,z,la,lo,S,s)=>{const r=fbm(x*5,y*5,z*5,4,s),ln=Math.pow(1-Math.abs(2*r-1),12);let c=mc([228,216,192],[200,176,146],cl((fbm(x*2+4,y*2,z*2,3,s)-.5)*2.5+.3));return[...mc(c,[140,92,64],ln*.85),1-ln*.6]},
+ ganymede:(x,y,z,la,lo,S,s)=>{const t=cl((fbm(x*2.5,y*2.5,z*2.5,4,s)-.5)*4+.5),n=fbm(x*9,y*9,z*9,3,s+3);return[...mc(mc([92,84,76],[170,160,148],t),[210,206,198],cl((n-.62)*4)*.4),n]},
+ callisto:(x,y,z,la,lo,S,s)=>{const n=fbm(x*6,y*6,z*6,5,s);return[...mc([62,55,50],[116,106,96],n),n]},
+ titan:(x,y,z,la,lo,S,s)=>[...mc([194,124,38],[238,180,88],fbm(x*2,y*5,z*2,3,s)),.5],
+ enceladus:(x,y,z,la,lo,S,s)=>{const n=fbm(x*4,y*4,z*4,4,s);return[...mc(mc([226,238,246],[184,216,238],n),[140,196,230],cl(-la-1.05)*cl(fbm(x*12,y*3,z*12,3,s)*1.6)),n]},
+ iapetus:(x,y,z,la,lo,S,s)=>{const n=fbm(x*5,y*5,z*5,4,s);return[...mc([228,206,168],[70,44,30],cl((.25-z)*2.6)),n]},
+ triton:(x,y,z,la,lo,S,s)=>{const n=fbm(x*3,y*3,z*3,4,s);let c=mc([208,184,176],[244,232,228],n);c=mc(c,[116,92,88],cl((fbm(x*9,y*9,z*9,4,s+2)-.55)*5));return[...mc(c,[246,236,238],cl(-la-.8)*2),n]},
+ icy:(x,y,z,la,lo,S,s)=>{const n=fbm(x*4,y*4,z*4,5,s);return[...mc(S.a,S.b,cl(n*1.5-.2)),n]}
+};
+const jobs=[];let run=false;
+function pump(){if(run)return;run=true;(function tick(){const j=jobs[0];if(!j){run=false;return}const t0=performance.now();while(j.y<j.H&&performance.now()-t0<6)j.row(j.y++);if(j.y>=j.H){jobs.shift();j.done()}setTimeout(tick,0)})()}
+function craters(cx,bx,W,H,n,R,big=34){
+  const cs=[[cx,[[0,'rgba(0,0,0,.30)'],[.75,'rgba(0,0,0,.16)'],[.9,'rgba(255,255,255,.24)'],[1,'rgba(255,255,255,0)']]],[bx,[[0,'rgba(15,15,15,.85)'],[.72,'rgba(70,70,70,.55)'],[.88,'rgba(240,240,240,.9)'],[1,'rgba(128,128,128,0)']]]];
+  for(let i=0;i<n;i++){const la=Math.asin(R()*1.9-.95),y=(.5-la/Math.PI)*H,x0=R()*W,r=(2+Math.pow(R(),3.2)*big)*W/1024,sx=1/Math.max(Math.cos(la),.3);
+    for(const dx of[0,-W,W]){const x=x0+dx;if(x<-r*sx||x>W+r*sx)continue;
+      cs.forEach(([c,st])=>{c.save();c.translate(x,y);c.scale(sx,1);const g=c.createRadialGradient(0,0,0,0,0,r);st.forEach(([o,col])=>g.addColorStop(o,col));c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.restore()})}}}
+function surface(S,seed,W,H,cb){
+  const mk2=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},cv=mk2(),bc=mk2(),cx=cv.getContext('2d'),bx=bc.getContext('2d'),im=cx.createImageData(W,H),bi=bx.createImageData(W,H),f=SH[S.k];
+  jobs.push({y:0,H,
+    row(j){const la=(.5-(j+.5)/H)*Math.PI,cy=Math.cos(la),y=Math.sin(la);
+      for(let i=0;i<W;i++){const lo=(i+.5)/W*6.2832,v=f(-Math.cos(lo)*cy,y,Math.sin(lo)*cy,la,lo,S,seed),k=(j*W+i)*4,h=(v[3]===undefined?.5:v[3])*255;
+        im.data[k]=v[0];im.data[k+1]=v[1];im.data[k+2]=v[2];im.data[k+3]=v[4]===undefined?255:v[4];bi.data[k]=bi.data[k+1]=bi.data[k+2]=h;bi.data[k+3]=255}},
+    done(){cx.putImageData(im,0,0);bx.putImageData(bi,0,0);if(S.cr)craters(cx,bx,W,H,S.cr*W/1024|0,rng(seed+5),S.big);
+      const t=new THREE.CanvasTexture(cv);t.anisotropy=8;cb(t,S.bs?new THREE.CanvasTexture(bc):null)}});
+  pump()}
+const ST={sun:{k:'sun'},mercury:{k:'rock',a:[112,108,102],b:[188,182,170],bs:.2},venus:{k:'venus',a:[190,140,78],b:[246,226,172]},earth:{k:'earth',bs:.7},
+ mars:{k:'mars',bs:.2},jupiter:{k:'gas',pal:[[201,162,122],[240,224,200],[168,104,63]],bands:16,spot:1},saturn:{k:'gas',pal:[[220,196,142],[243,230,192],[196,164,108]],bands:12,soft:.55},
+ uranus:{k:'ice',pal:[[120,208,216],[172,240,242]]},neptune:{k:'ice',pal:[[40,70,208],[98,138,255]],spot:1}};
+const ice=(a,b,cr=0)=>({k:'icy',a,b,cr,bs:.2});
+const MS={'Луна':{k:'moon',bs:.2},'Фобос':{...ice([104,96,88],[166,150,136],0),potato:1},'Деймос':{...ice([120,110,100],[180,166,150],0),potato:1},
+ 'Ио':{k:'io'},'Европа':{k:'europa',bs:.2},'Ганимед':{k:'ganymede',bs:.2},'Каллисто':{k:'callisto',bs:.2},
+ 'Мимас':{...ice([152,140,162],[216,204,224],0)},'Энцелад':{k:'enceladus'},'Тефия':ice([172,188,198],[224,238,240]),'Диона':ice([190,170,148],[240,222,194]),'Рея':ice([172,156,140],[226,208,184],0),
+ 'Титан':{k:'titan'},'Япет':{k:'iapetus',bs:.2},'Миранда':ice([148,160,180],[198,214,232],0),'Ариэль':ice([178,160,170],[232,214,222]),'Умбриэль':ice([88,80,104],[142,130,160]),
+ 'Титания':ice([166,146,120],[222,200,166]),'Оберон':ice([122,98,88],[180,148,124]),'Тритон':{k:'triton'},'Протей':{...ice([98,84,84],[152,128,116],0),potato:1}};
+function shape(m){const g=new THREE.SphereGeometry(m.r,48,36);
+  if((MS[m.n]||{}).potato){const p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const k=1+(fbm(v.x*1.6+5,v.y*1.6,v.z*1.6,3,9)-.5)*.9;p.setXYZ(i,v.x*m.r*k*1.25,v.y*m.r*k*.85,v.z*m.r*k)}g.computeVertexNormals()}
+  return g}
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(50,1,.1,3000);
+scene.add(new THREE.AmbientLight(0x1a2038,1.1));
+const sunLight=new THREE.PointLight(0xfff0d8,2.4,0,1.2);scene.add(sunLight);
+function stars(n,size,spread){
+  const pos=new Float32Array(n*3),col=new Float32Array(n*3),R=rng(n);
+  for(let i=0;i<n;i++){const u=R()*2-1,t=R()*6.283,s=Math.sqrt(1-u*u),r=spread*(.7+R()*.3);
+    pos.set([r*s*Math.cos(t),r*u,r*s*Math.sin(t)],i*3);
+    const k=R();const c=k<.15?[1,.78,.6]:k<.3?[.7,.8,1]:[1,1,1];const b=.4+R()*.6;col.set(c.map(v=>v*b),i*3)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const dot=mk(32,32,(c)=>{const gr=c.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'#fff');gr.addColorStop(.3,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,32,32)});
+  return new THREE.Points(g,new THREE.PointsMaterial({size,map:dot,vertexColors:true,transparent:true,depthWrite:false,sizeAttenuation:false,blending:THREE.AdditiveBlending}));
+}
+const sky=new THREE.Group();[[2600,2,1400],[1800,3.4,1300],[260,6,1200]].forEach(a=>sky.add(stars(...a)));scene.add(sky);
+const nebula=mk(512,512,(g,w,h)=>{const R=rng(7);for(let i=0;i<22;i++){const x=R()*w,y=R()*h,r=80+R()*160,gr=g.createRadialGradient(x,y,0,x,y,r);const c=[[90,60,200],[40,100,220],[200,60,140]][i%3];gr.addColorStop(0,`rgba(${c},.13)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(0,0,w,h)}});
+const neb=new THREE.Mesh(new THREE.SphereGeometry(1500,32,16),new THREE.MeshBasicMaterial({map:nebula,side:THREE.BackSide,transparent:true,opacity:.9,depthWrite:false}));scene.add(neb);
+
+const atmMat=c=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(c)}},transparent:true,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false,
+ vertexShader:'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 c;varying vec3 n;void main(){float i=pow(max(.72-dot(n,vec3(0,0,1)),0.),3.);gl_FragColor=vec4(c*i*2.2,i);}'});
+
+const bodies=[];
+
+D.forEach((p,i)=>{
+  const group=new THREE.Group(),tilt=new THREE.Group();group.add(tilt);
+  tilt.rotation.z=THREE.MathUtils.degToRad(p.tilt);
+  const isSun=p.id==='sun';
+  const mat=isSun?new THREE.MeshBasicMaterial({color:p.c}):new THREE.MeshStandardMaterial({color:p.c,roughness:.95,metalness:0});p.mat=mat;p.seed=isSun?1:i+3;
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.r,112,80),mat);mesh.userData.body=p;tilt.add(mesh);
+  if(p.id==='earth'){const cl2=new THREE.Mesh(new THREE.SphereGeometry(p.r*1.012,96,64),new THREE.MeshStandardMaterial({transparent:true,depthWrite:false,roughness:1}));tilt.add(cl2);p.clouds=cl2}
+  if(p.atm){const a=new THREE.Mesh(new THREE.SphereGeometry(p.r*1.13,48,32),atmMat(p.atm));group.add(a)}
+  if(isSun){
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:mk(256,256,g=>{const gr=g.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'rgba(255,200,100,.95)');gr.addColorStop(.25,'rgba(255,150,50,.38)');gr.addColorStop(1,'rgba(255,100,20,0)');g.fillStyle=gr;g.fillRect(0,0,256,256)}),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+    gl.scale.setScalar(p.r*5.2);group.add(gl);p.glow=gl}
+  if(p.rings){
+    const inner=p.rings===1?p.r*1.35:p.r*1.7,outer=p.rings===1?p.r*2.4:p.r*2.1;
+    const g=new THREE.RingGeometry(inner,outer,128,1),uv=g.attributes.uv,ps=g.attributes.position,v=new THREE.Vector3();
+    for(let k=0;k<ps.count;k++){v.fromBufferAttribute(ps,k);uv.setXY(k,(v.length()-inner)/(outer-inner),.5)}
+    const rt=mk(1024,2,(c,w)=>{for(let x=0;x<w;x++){const t=x/w,n=.7+.3*vn(t*260,0,0,3)+.15*vn(t*900,1,0,4);let a,k;
+    if(p.rings===1){a=t<.1?.04:t<.2?.2:t<.52?.92:t<.56?.05:t<.9?.72:t<.915?.12:t<.97?.6:0;k=t<.52?'236,212,160':'214,190,140'}
+    else{a=t>.38&&t<.42?.6:t>.2&&t<.24?.3:t>.55&&t<.58?.35:0;k='190,215,225'}
+    c.fillStyle=`rgba(${k},${Math.min(a*n,1)})`;c.fillRect(x,0,1,2)}});
+    const ring=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:rt,side:THREE.DoubleSide,transparent:true,depthWrite:false}));
+    ring.rotation.x=Math.PI/2;tilt.add(ring)}
+  if(p.moons){
+    const orb=new THREE.Group();orb.visible=false;orb.scale.setScalar(.001);tilt.add(orb);p.orb=orb;p.mv=0;p.moonMax=0;
+    p.moons.forEach((m,j)=>{
+      const a=p.r*m.a,piv=new THREE.Group(),mm=new THREE.Mesh(shape(m),new THREE.MeshStandardMaterial({color:m.c,roughness:1}));
+      mm.position.x=a;if(m.kind){mm.rotation.y=Math.PI;mm.userData.body=m;m.parent=p}piv.add(mm);piv.rotation.y=j*2.1;orb.add(piv);
+      const pts=[];for(let k=0;k<=128;k++){const t=k/128*6.2832;pts.push(new THREE.Vector3(Math.cos(t)*a,0,Math.sin(t)*a))}
+      orb.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9fb2ff,transparent:true,opacity:.22})));
+      m.piv=piv;m.mesh=mm;m.w=Math.min(2.2/Math.pow(Math.abs(m.P),.6),1.8)*Math.sign(m.P);p.moonMax=Math.max(p.moonMax,m.a)})}
+  if(p.d){const pts=[];for(let k=0;k<=256;k++){const a=k/256*6.2832;pts.push(new THREE.Vector3(Math.cos(a)*p.d,0,Math.sin(a)*p.d))}
+    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x6f86d6,transparent:true,opacity:.18})))}
+  scene.add(group);
+  p.group=group;p.mesh=mesh;p.angle=i*1.9+.5;
+  p.spin=isSun?.03:Math.max(12/p.rot,.025);          
+  p.w=p.P?.12*Math.pow(p.P,-.75):0;                    
+  bodies.push(p);
+});
+const sun=bodies[0];
+const meshes=bodies.map(b=>b.mesh).concat(bodies.flatMap(b=>(b.moons||[]).filter(m=>m.kind).map(m=>m.mesh)));
+const cam={theta:.6,phi:1.12,rad:150,tRad:150,target:new THREE.Vector3(),focus:null};
+const HOME={rad:150,phi:1.12};
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();HOME.rad=w/h<.8?260:150;if(!cam.focus)cam.tRad=HOME.rad}
+addEventListener('resize',resize);resize();cam.rad=cam.tRad=HOME.rad;
+const $=s=>document.querySelector(s),panel=$('#panel'),nav=$('#nav'),labels=$('#labels');
+bodies.forEach(p=>{
+  const b=document.createElement('button');b.type='button';b.style.setProperty('--c',p.c);b.innerHTML=`<i></i>${p.n}`;b.onclick=()=>focus(p);nav.append(b);p.btn=b;
+  const l=document.createElement('div');l.className='label';l.textContent=p.n;labels.append(l);p.label=l;
+  (p.moons||[]).forEach(m=>{const e=document.createElement('div');e.className='label mlabel';e.textContent=m.n;e.style.opacity=0;labels.append(e);m.label=e})});
+const AC=['Галиле*','Фабри*ц','Ше*йнер','Па*ркер','Дзу*пи','Эратосфе*н','Мари*нер','Ме*ссенджер','Гю*йгенс','Касси*ни','Индже*ньюити','Юно*на','Пионе*р','Леверье*','Ге*ршель','Фле*мстид','Бо*де','Га*лле','Де*ймос','Фо*бос','Те*й','Оли*мп','Евро*п','Ганиме*д','Калли*сто','Энцела*д','Те*фи','Дио*на','Ре*я','Я*пет','Миранда*','Ариэ*ль','Умбриэ*ль','Тита*н','Обе*рон','Трито*н','Про*тей','Ми*мас','Иога*нн','Джова*нни','Христиа*н','Аса*ф','У*рбен','Аполло*н','Воя*джер','Эвере*ст','Посейдо*н','Афроди*т','Герме*с','А*рес','термоя*дерн','водоро*д','ге*лий','гелиоцентри*ческ','парнико*в','углеки*сл','магни*тн','атмосфе*р','эква*тор','мета*н','окси*д','либра*ци','столкнове*ни','шарообра*зн','окру*жност','гипо*тез','вулка*н','кра*тер','киломе*тр','сплю*снут'].map(w=>{const i=w.indexOf('*');return[new RegExp('(?<![а-яё])'+w.replace('*',''),'giu'),i]});
+const st=t=>AC.reduce((t,[r,i])=>t.replace(r,m=>m.slice(0,i)+'\u0301'+m.slice(i)),t);
+function focus(p){
+  if(cam.focus===p)return;
+  cam.focus=p;document.body.classList.toggle('focus',!!p);$('#back').textContent=p&&p.parent?'← '+p.parent.n:'← Вся система';
+  bodies.forEach(b=>b.btn.classList.toggle('on',b===p||b===(p&&p.parent)));
+  if(p){cam.tRad=Math.max(p.r*(p.rings?5.6:p.id==='sun'?3.4:4.2),(p.moonMax||0)*p.r*2.4);
+    panel.style.setProperty('--c',p.c);
+    panel.innerHTML=st(`<div class="kind">${p.kind}</div><h2>${p.n}</h2><p class="desc">${p.desc}</p><dl>${p.f.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${p.moons?`<div class="moons"><h3>Главные спутники</h3><div class="chips">${p.moons.map((m,i)=>m.kind?`<button type="button" class="go" data-m="${i}">${m.n}</button>`:`<span>${m.n}</span>`).join('')}</div><p>${p.mnote}</p></div>`:p.id==='sun'||p.parent?'':`<div class="moons"><h3>Спутники</h3><p>У этой планеты нет спутников.</p></div>`}<div class="story">${p.hist.map(([k,v])=>`<div><h3>${k}</h3><p>${v}</p></div>`).join('')}</div><p class="fact">${p.fact}</p>`);
+    panel.scrollTop=0;panel.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>focus(p.moons[+b.dataset.m]));
+    if(innerWidth<=720)cam.phi=1.35}
+  else{cam.tRad=HOME.rad;cam.phi=HOME.phi}
+}
+const back=()=>focus(cam.focus&&cam.focus.parent||null);$('#back').onclick=back;
+addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+let speed=1;
+document.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.ctl button').forEach(x=>x.classList.toggle('on',x===b))});
+const ray=new THREE.Raycaster(),m=new THREE.Vector2();let drag=null,moved=0;
+const cv=renderer.domElement;
+const pick=e=>{m.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(m,camera);const h=ray.intersectObjects(meshes.filter(o=>{const b=o.userData.body;return !b.parent||cam.focus===b.parent||cam.focus===b}))[0];return h&&h.object.userData.body};
+const pts=new Map();let pd=0;
+const pdist=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+const zoom=f=>{const fo=cam.focus,min=fo?fo.r*2.2:30,max=fo?fo.r*14:300;cam.tRad=Math.min(Math.max(cam.tRad*f,min),max)};
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pd=pdist();drag=null;moved=99}else{drag={x:e.clientX,y:e.clientY};moved=0}cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const d=pdist();if(d>0)zoom(pd/d);pd=d;return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);cam.theta-=dx*.005;cam.phi=Math.min(Math.max(cam.phi-dy*.005,.15),Math.PI-.15);drag={x:e.clientX,y:e.clientY}}
+  else cv.classList.toggle('hover',!!pick(e))});
+const up=e=>{pts.delete(e.pointerId);if(e.type==='pointerup'&&drag&&moved<6){const p=pick(e);if(p)focus(p);else if(cam.focus)back()}drag=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();const f=cam.focus,min=f?f.r*2.2:30,max=f?f.r*14:300;cam.tRad=Math.min(Math.max(cam.tRad*(1+e.deltaY*.001),min),max)},{passive:false});
+const clock=new THREE.Clock(),v3=new THREE.Vector3();let off=0;
+function frame(){
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,sdt=dt*speed;
+  bodies.forEach(p=>{
+    p.angle+=p.w*sdt;p.group.position.set(Math.cos(p.angle)*p.d,0,Math.sin(p.angle)*p.d);
+    p.mesh.rotation.y+=p.spin*sdt;if(p.clouds)p.clouds.rotation.y=p.mesh.rotation.y*1.05+.4;
+  });
+  if(sun.glow)sun.glow.material.opacity=.92+Math.sin(t*1.7)*.08;
+  bodies.forEach(p=>{if(!p.moons)return;const on=(cam.focus===p||(cam.focus&&cam.focus.parent===p))?1:0;p.mv+=(on-p.mv)*(1-Math.exp(-dt*3));p.orb.visible=p.mv>.01;p.orb.scale.setScalar(Math.max(p.mv,.001));
+    p.moons.forEach(m=>{m.piv.rotation.y+=m.w*sdt*(cam.focus===m?.3:1);
+      if(on&&p.mv>.3){m.mesh.getWorldPosition(v3);v3.y+=m.r+.5;v3.project(camera);m.label.style.transform=`translate(${(v3.x*.5+.5)*innerWidth+8}px,${(-v3.y*.5+.5)*innerHeight-6}px)`;m.label.style.opacity=cam.focus===m?0:.9}else m.label.style.opacity=0})});
+  sky.rotation.y+=dt*.0016;
+  const k=1-Math.exp(-dt*3.2);
+  if(cam.focus)cam.focus.mesh.getWorldPosition(v3);else v3.set(0,0,0);cam.target.lerp(v3,k);
+  cam.rad+=(cam.tRad-cam.rad)*k;
+  if(!cam.focus&&!drag)cam.theta+=dt*.03;
+  else if(cam.focus&&!drag)cam.theta+=dt*.05;
+  const s=Math.sin(cam.phi);
+  camera.position.set(cam.target.x+cam.rad*s*Math.cos(cam.theta),cam.target.y+cam.rad*Math.cos(cam.phi),cam.target.z+cam.rad*s*Math.sin(cam.theta));
+  camera.lookAt(cam.target);
+  bodies.forEach(p=>{v3.copy(p.group.position);v3.y+=p.r*1.5+1;v3.project(camera);
+    p.label.style.transform=`translate(${(v3.x*.5+.5)*innerWidth+10}px,${(-v3.y*.5+.5)*innerHeight-8}px)`});
+  off+=((innerWidth<=720&&cam.focus?1:0)-off)*k;
+  camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.22*off,innerWidth,innerHeight);
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+frame();
+requestAnimationFrame(()=>$('#veil').classList.add('off'));
+bodies.forEach(p=>{const S=ST[p.id];surface(S,p.seed,1024,512,(t,b)=>{p.mat.map=t;if(b){p.mat.bumpMap=b;p.mat.bumpScale=S.bs}if(p.id==='earth')p.mat.roughness=.6;p.mat.color.set(0xffffff);p.mat.needsUpdate=true});
+  if(p.clouds)surface({k:'clouds'},7,1024,512,t=>{p.clouds.material.map=t;p.clouds.material.needsUpdate=true})});
+bodies.forEach(p=>(p.moons||[]).forEach((m,j)=>{const S=MS[m.n]||ice([190,172,150],[236,220,196]),W=m.r>=.3?512:256;surface(S,50+j,W,W/2,(t,b)=>{const q=m.mesh.material;q.map=t;if(b){q.bumpMap=b;q.bumpScale=S.bs}q.color.set(0xffffff);q.needsUpdate=true})}));
+})();
+</script>
+</body>
+</html>
